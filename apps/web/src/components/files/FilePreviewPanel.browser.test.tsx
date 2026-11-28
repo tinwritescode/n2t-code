@@ -18,6 +18,9 @@ const state = vi.hoisted(() => ({
   optimistic: null as ProjectReadFileResult | null,
   writeFile: vi.fn(),
   assetUrl: { _tag: "Loading" } as import("~/assets/assetUrls").AssetUrlState,
+  assetUrlForRevision: null as
+    | ((revision: string | null | undefined) => import("~/assets/assetUrls").AssetUrlState)
+    | null,
   assetResources: [] as Array<import("@t3tools/contracts").AssetResource>,
   mintUrl: vi.fn<() => Promise<string | null>>(),
   browserAssetMints: 0,
@@ -71,9 +74,10 @@ vi.mock(import("~/assets/assetUrls"), async (original) => ({
   useAssetUrlState: (
     _environmentId: unknown,
     resource: import("@t3tools/contracts").AssetResource | null,
+    revision?: string | null,
   ) => {
     if (resource) state.assetResources.push(resource);
-    return state.assetUrl;
+    return state.assetUrlForRevision ? state.assetUrlForRevision(revision) : state.assetUrl;
   },
 }));
 vi.mock(import("~/browser/previewRuntime"), async (original) => ({
@@ -132,8 +136,13 @@ vi.mock(import("./OfficeFilePreview"), () => ({
 }));
 vi.mock(import("./FileBreadcrumbs"), () => ({ FileBreadcrumbs: () => <></> }));
 vi.mock(import("./FileBrowserPanel"), () => ({
-  default: () => (
+  default: ({ onRefreshSelectedFile }: { onRefreshSelectedFile?: () => void }) => (
     <div role="tree">
+      {onRefreshSelectedFile ? (
+        <button type="button" onClick={onRefreshSelectedFile}>
+          Refresh workspace files
+        </button>
+      ) : null}
       <button type="button" role="treeitem" data-item-path="src/">
         src
       </button>
@@ -191,6 +200,7 @@ function setup() {
   state.file = null;
   state.optimistic = null;
   state.assetUrl = { _tag: "Loading" };
+  state.assetUrlForRevision = null;
   state.assetResources = [];
   state.openedBrowserUrls = [];
   state.diffWorkersReady = true;
@@ -851,6 +861,115 @@ describe("open file in preview browser", () => {
   });
 });
 
+describe("workspace HTML preview refresh", () => {
+  it.each([
+    {
+      label: "reloads a rendered HTML preview on refresh when fileRevision advances",
+      workspaceMutationId: null as string | null,
+      withFileRevision: true,
+    },
+    {
+      label: "reloads a rendered HTML preview on refresh without a server fileRevision",
+      workspaceMutationId: "mutation-1" as string | null,
+      withFileRevision: false,
+    },
+  ])("$label", async ({ workspaceMutationId, withFileRevision }) => {
+    using _settings = setup();
+    localStorage.setItem("t3code.fileExplorerOpen", "true");
+    state.file = {
+      relativePath: "page.html",
+      contents: "<h1>v1</h1>",
+      byteLength: 11,
+      truncated: false,
+    };
+    const seenRevisions: Array<string | null | undefined> = [];
+    state.assetUrlForRevision = (revision) => {
+      seenRevisions.push(revision);
+      const refreshed = revision !== workspaceMutationId;
+      return {
+        _tag: "Success",
+        url: refreshed ? "data:text/html,v2" : "data:text/html,v1",
+        expiresAt: Number.MAX_SAFE_INTEGER,
+        ...(withFileRevision ? { fileRevision: refreshed ? "rev-2" : "rev-1" } : {}),
+      };
+    };
+
+    await using screen = await render(filePreview("page.html", workspaceMutationId));
+    const shownIframeSrc = () =>
+      screen.container.querySelector('iframe:not([aria-hidden="true"])')?.getAttribute("src");
+    await vi.waitFor(() => expect(shownIframeSrc()).toMatch(/^data:text\/html,v1/));
+
+    await userEvent.click(screen.getByRole("button", { name: "Refresh workspace files" }));
+
+    await vi.waitFor(() => expect(shownIframeSrc()).toMatch(/^data:text\/html,v2/));
+    expect(seenRevisions.at(-1)).not.toBe(workspaceMutationId);
+  });
+});
+
+describe("workspace large file preview refresh", () => {
+  it.each([
+    {
+      label: "reloads a large file preview on refresh when fileRevision advances",
+      workspaceMutationId: null as string | null,
+      withFileRevision: true,
+      assetPath: "/assets/large-refresh-rev.md",
+    },
+    {
+      label: "reloads a large file preview on refresh without a server fileRevision",
+      workspaceMutationId: "mutation-1" as string | null,
+      withFileRevision: false,
+      assetPath: "/assets/large-refresh-legacy.md",
+    },
+  ])("$label", async ({ workspaceMutationId, withFileRevision, assetPath }) => {
+    using _settings = setup();
+    localStorage.setItem("t3code.fileExplorerOpen", "true");
+    state.file = {
+      relativePath: "large.md",
+      contents: "Initial preview.\n",
+      byteLength: 1_200_000,
+      truncated: true,
+    };
+    let waitingForRefresh = false;
+    state.assetUrlForRevision = (revision) => {
+      const refreshed = (revision ?? null) !== workspaceMutationId;
+      if (refreshed && waitingForRefresh) {
+        return {
+          _tag: "Success",
+          url: `${assetPath}?v=1`,
+          expiresAt: Number.MAX_SAFE_INTEGER,
+          waiting: true,
+          ...(withFileRevision ? { fileRevision: "rev-1" } : {}),
+        };
+      }
+      return {
+        _tag: "Success",
+        url: refreshed ? `${assetPath}?v=2` : `${assetPath}?v=1`,
+        expiresAt: Number.MAX_SAFE_INTEGER,
+        ...(withFileRevision ? { fileRevision: refreshed ? "rev-2" : "rev-1" } : {}),
+      };
+    };
+    const realFetch = globalThis.fetch;
+    using _fetch = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = new URL(String(input), location.href);
+      if (url.pathname !== assetPath) return realFetch(input, init);
+      const version = url.searchParams.get("v");
+      if (version === "1") return Promise.resolve(new Response("Initial large body.\n"));
+      if (version === "2") return Promise.resolve(new Response("Updated large body.\n"));
+      return Promise.resolve(new Response("", { status: 404 }));
+    });
+
+    await using screen = await render(filePreview("large.md", workspaceMutationId));
+    await expect.element(screen.getByText("Initial large body.")).toBeVisible();
+
+    waitingForRefresh = true;
+    await userEvent.click(screen.getByRole("button", { name: "Refresh workspace files" }));
+    waitingForRefresh = false;
+    await screen.rerender(filePreview("large.md", workspaceMutationId));
+
+    await expect.element(screen.getByText("Updated large body.")).toBeVisible();
+  });
+});
+
 describe("save file", () => {
   it("offers one Save file, whether the toolbar or the preview provides it", async () => {
     using _settings = setup();
@@ -998,6 +1117,32 @@ describe("rendered Markdown relative images", () => {
     expect(state.assetResources).toContainEqual(
       expect.objectContaining({ _tag: "media-file", path: expectedPath }),
     );
+  });
+});
+
+describe("rendered Markdown image refresh", () => {
+  it("re-mints embedded workspace images when workspace files refresh", async () => {
+    using _settings = setup();
+    localStorage.setItem("t3code.fileExplorerOpen", "true");
+    const seenRevisions: Array<string | null | undefined> = [];
+    state.assetUrlForRevision = (revision) => {
+      seenRevisions.push(revision);
+      return {
+        _tag: "Success",
+        url: `data:image/png;base64,${typeof revision === "string" ? "djI=" : "djE="}`,
+        expiresAt: Number.MAX_SAFE_INTEGER,
+      };
+    };
+    await using screen = await render(markdownPreview(false, "![diagram](diagram.png)\n"));
+    await vi.waitFor(() => expect(seenRevisions).not.toHaveLength(0));
+    const loaded = seenRevisions.at(-1);
+
+    await userEvent.click(screen.getByRole("button", { name: "Refresh workspace files" }));
+
+    await vi.waitFor(() => {
+      expect(seenRevisions.at(-1)).toEqual(expect.any(String));
+      expect(seenRevisions.at(-1)).not.toBe(loaded);
+    });
   });
 });
 
