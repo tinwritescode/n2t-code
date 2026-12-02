@@ -263,7 +263,8 @@ import { observeResize } from "~/lib/observeResize";
 const isEnvironmentRequestInvalidError = Schema.is(EnvironmentRequestInvalidError);
 import { toastManager } from "../ui/toast";
 import { m as resolveMessage } from "../../i18n/messages";
-import { BuildingIcon, PlayIcon, ReplyIcon } from "lucide-react";
+import { BuildingIcon, PlayIcon, ReplyIcon, BoxIcon } from "lucide-react";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import { assistantCitationLabel } from "@t3tools/shared/assistantCitations";
 import { assistantCitationNavigation } from "../../lib/assistantCitationNavigation";
@@ -284,10 +285,13 @@ import {
 } from "@t3tools/client-runtime/state/composer-dispatch";
 import { parseCodexFeedbackCommand } from "@t3tools/client-runtime/state/threads";
 import {
+  isProviderSkillUserInvocable,
   resolveProviderSkillsForCwd,
   resolveProviderSlashCommandsForCwd,
 } from "@t3tools/client-runtime/providerSkills";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { recordRecentSkills, suggestRecentSkills, useRecentSkillNames } from "../../recentSkills";
+import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
 import { Kbd } from "../ui/kbd";
 import { useSoftwareKeyboardOpen } from "../../hooks/useSoftwareKeyboardOpen";
 import { useStableCallback } from "../../hooks/useStableCallback";
@@ -1330,6 +1334,19 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const composerSuggestionsVisible = composerMenuOpen;
   const composerSuggestionListVisible = composerSuggestionsVisible && composerMenuItems.length > 0;
   const activePendingUserInput = pendingUserInputs[0] ?? null;
+  const recentSkillNames = useRecentSkillNames();
+  const recentSkillSuggestions =
+    activePendingUserInput || isComposerCollapsedMobile
+      ? []
+      : suggestRecentSkills(recentSkillNames, selectedProviderSkills, prompt);
+  const showSkillPickerButton =
+    !activePendingUserInput && selectedProviderSkills.some(isProviderSkillUserInvocable);
+  // A bare `$` at the end opens the skill menu, so pressing the button lists every skill.
+  const appendSkillText = (text: string) => {
+    const end = promptRef.current.length;
+    const separator = end === 0 || /\s$/.test(promptRef.current) ? "" : " ";
+    applyPromptReplacement(end, end, `${separator}${text}`);
+  };
   const isChoiceOnlyPendingQuestion =
     activePendingProgress?.activeQuestion?.allowCustomAnswer === false;
   const showComposerTopDrawer = pendingUserInputs.length > 0;
@@ -2493,8 +2510,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       onResume();
       return true;
     }
+    const sentPrompt = promptRef.current;
     const submission = submitComposerDraft({
-      prompt: promptRef.current,
+      prompt: sentPrompt,
       submissionTarget,
       event,
       onSend: (sendEvent) => {
@@ -2515,6 +2533,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     });
     setComposerSubmissionError(submission.validationMessage);
     if (!submission.didDispatch) return false;
+    recordRecentSkills(sentPrompt, selectedProviderSkills);
     onTypingGuardSend();
     if (shouldBlurMobileComposerOnSubmit()) {
       blurMobileComposerAfterSend();
@@ -4120,6 +4139,27 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
 
               {composerAttachmentFileList}
 
+              {recentSkillSuggestions.length > 0 && (
+                <div
+                  role="group"
+                  aria-label={gt("Recent skills")}
+                  className="flex flex-wrap gap-1.5 pb-2"
+                >
+                  {recentSkillSuggestions.map((skill) => (
+                    <Button
+                      key={skill.name}
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      title={skill.shortDescription ?? skill.description}
+                      onClick={() => appendSkillText(`$${skill.name} `)}
+                    >
+                      ${formatProviderSkillDisplayName(skill)}
+                    </Button>
+                  ))}
+                </div>
+              )}
+
               <div
                 className={cn(
                   "relative transition-opacity duration-150",
@@ -4271,8 +4311,27 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     "hidden sm:flex",
                 )}
               >
-                {composerAttachButton && !dictationTakesFooter ? (
-                  <div className="me-2">{composerAttachButton}</div>
+                {(composerAttachButton || showSkillPickerButton) && !dictationTakesFooter ? (
+                  <div className="me-2 flex items-center gap-0.5">
+                    {composerAttachButton}
+                    {showSkillPickerButton ? (
+                      <SharedTooltipTrigger
+                        render={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            onPointerDown={(event) => event.preventDefault()}
+                            onClick={() => appendSkillText("$")}
+                            aria-label={gt("Insert a skill")}
+                          />
+                        }
+                        label={gt("Insert a skill")}
+                      >
+                        <BoxIcon />
+                      </SharedTooltipTrigger>
+                    ) : null}
+                  </div>
                 ) : null}
                 <div
                   data-chat-composer-actions="right"
