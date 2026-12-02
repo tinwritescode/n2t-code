@@ -74,6 +74,10 @@
     ["port"],
     ")。別のマシンの T3 Code アプリが SSH 経由で起動した場合、そのアプリが再起動します。そのアプリで SSH 環境を削除するか切断するか、アプリを終了してください。その後サーバーを停止し、T3 Code を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
   ],
+  "e13dbb2e83aae123": "Allow Full Disk Access?",
+  "e003d4ee9c3ca928": "Agents in T3 Code can then read and edit files in protected folders such as Desktop, Documents, and Downloads. You can change this later in System Settings.",
+  "3d5a5aa2b4771c21": "Open System Settings",
+  "9145a516edab8a43": "Not now",
   "90ccaf218f2b1927": "画面収録を設定",
   "bec9cd92b8557fb9": "アクセシビリティを設定",
   "b4083a48aa3b4572": "フルディスクアクセスを設定",

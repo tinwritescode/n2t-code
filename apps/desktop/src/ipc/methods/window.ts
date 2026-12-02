@@ -48,7 +48,7 @@ import * as ElectronTheme from "../../electron/ElectronTheme.ts";
 import * as ElectronWindow from "../../electron/ElectronWindow.ts";
 import * as Electron from "electron";
 import { msg } from "gt-i18n";
-import * as MacPermissions from "../../permissions/MacPermissions.ts";
+import { openSystemSettingsWithHelper } from "../../permissions/FullDiskAccessPrompt.ts";
 import { safariPermissionCheck } from "../../preview/BrowserImport/SafariPermission.ts";
 import { m } from "../../i18n/messages.ts";
 import * as IpcChannels from "../channels.ts";
@@ -439,17 +439,7 @@ export const openSystemSettings = DesktopIpc.makeIpcMethod({
   payload: SystemSettingsPaneSchema,
   result: Schema.Boolean,
   handler: Effect.fn("desktop.ipc.window.openSystemSettings")(function* (pane) {
-    const shell = yield* ElectronShell.ElectronShell;
-    const environment = yield* DesktopEnvironment.DesktopEnvironment;
-    if (environment.platform !== "darwin") return false;
-    const owner = Electron.BrowserWindow.getFocusedWindow();
-    const opened = yield* shell.openSystemSettings(pane);
-    if (opened && environment.isPackaged) {
-      const permissions = yield* MacPermissions.MacPermissions;
-      const isGranted = yield* safariPermissionCheck;
-      yield* permissions.showHelper(pane, owner, isGranted);
-    }
-    return opened;
+    return yield* openSystemSettingsWithHelper(pane, Electron.BrowserWindow.getFocusedWindow());
   }),
 });
 

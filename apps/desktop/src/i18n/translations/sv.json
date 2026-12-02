@@ -76,6 +76,10 @@
     ["port"],
     "). Om en T3 Code-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
+  "e13dbb2e83aae123": "Allow Full Disk Access?",
+  "e003d4ee9c3ca928": "Agents in T3 Code can then read and edit files in protected folders such as Desktop, Documents, and Downloads. You can change this later in System Settings.",
+  "3d5a5aa2b4771c21": "Open System Settings",
+  "9145a516edab8a43": "Not now",
   "90ccaf218f2b1927": "Konfigurera skärminspelning",
   "bec9cd92b8557fb9": "Konfigurera hjälpmedel",
   "b4083a48aa3b4572": "Konfigurera Full skivåtkomst",

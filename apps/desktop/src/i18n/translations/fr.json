@@ -76,6 +76,10 @@
     ["port"],
     "). Si une app T3 Code sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez T3 Code. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
+  "e13dbb2e83aae123": "Allow Full Disk Access?",
+  "e003d4ee9c3ca928": "Agents in T3 Code can then read and edit files in protected folders such as Desktop, Documents, and Downloads. You can change this later in System Settings.",
+  "3d5a5aa2b4771c21": "Open System Settings",
+  "9145a516edab8a43": "Not now",
   "90ccaf218f2b1927": "Configurer l’enregistrement de l’écran",
   "bec9cd92b8557fb9": "Configurer l’accessibilité",
   "b4083a48aa3b4572": "Configurer l’accès complet au disque",

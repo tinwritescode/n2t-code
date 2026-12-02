@@ -72,6 +72,10 @@
     ["port"],
     "). If a T3 Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
+  "e13dbb2e83aae123": "Allow Full Disk Access?",
+  "e003d4ee9c3ca928": "Agents in T3 Code can then read and edit files in protected folders such as Desktop, Documents, and Downloads. You can change this later in System Settings.",
+  "3d5a5aa2b4771c21": "Open System Settings",
+  "9145a516edab8a43": "Not now",
   "90ccaf218f2b1927": "Set up Screen Recording",
   "bec9cd92b8557fb9": "Set up Accessibility",
   "b4083a48aa3b4572": "Set up Full Disk Access",
