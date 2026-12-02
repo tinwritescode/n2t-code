@@ -3929,6 +3929,22 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       data-chat-composer-form="true"
       {...threadContextDropTargetProps()}
     >
+      {recentSkillSuggestions.length > 0 && (
+        <div role="group" aria-label={gt`Recent skills`} className="mb-2 flex flex-wrap gap-1.5">
+          {recentSkillSuggestions.map((skill) => (
+            <Button
+              key={skill.name}
+              type="button"
+              variant="outline"
+              size="sm-pill"
+              title={skill.shortDescription ?? skill.description}
+              onClick={() => appendSkillText(`$${skill.name} `)}
+            >
+              ${formatProviderSkillDisplayName(skill)}
+            </Button>
+          ))}
+        </div>
+      )}
       <ComposerBanner.Dock>
         <ComposerBanner.Column>
           <ComposerBannerStack items={shelfItems} />
@@ -4142,27 +4158,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               {composerAttachmentMediaRow}
 
               {composerAttachmentFileList}
-
-              {recentSkillSuggestions.length > 0 && (
-                <div
-                  role="group"
-                  aria-label={gt`Recent skills`}
-                  className="flex flex-wrap gap-1.5 pb-2"
-                >
-                  {recentSkillSuggestions.map((skill) => (
-                    <Button
-                      key={skill.name}
-                      type="button"
-                      variant="outline"
-                      size="xs"
-                      title={skill.shortDescription ?? skill.description}
-                      onClick={() => appendSkillText(`$${skill.name} `)}
-                    >
-                      ${formatProviderSkillDisplayName(skill)}
-                    </Button>
-                  ))}
-                </div>
-              )}
 
               <div
                 className={cn(
