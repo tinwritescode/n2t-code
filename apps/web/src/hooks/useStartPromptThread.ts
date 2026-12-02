@@ -34,7 +34,7 @@ export function useStartPromptThread() {
   const navigate = useNavigate();
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
   const pendingRef = useRef(false);
-  const couldNotStart = gt("T3 Code could not open a new thread.");
+  const couldNotStart = gt`T3 Code could not open a new thread.`;
 
   const send = async (project: EnvironmentProject, thread: PromptThread) => {
     const { environmentId } = project;

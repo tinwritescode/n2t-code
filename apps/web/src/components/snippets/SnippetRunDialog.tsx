@@ -121,8 +121,8 @@ export function SnippetRunDialog(props: {
             {inputs.notes ? (
               <Textarea
                 rows={3}
-                aria-label={gt("Notes")}
-                placeholder={gt("Notes (optional)")}
+                aria-label={gt`Notes`}
+                placeholder={gt`Notes (optional)`}
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
               />
@@ -204,8 +204,8 @@ function PullRequestSearch(props: {
           type="text"
           role="searchbox"
           autoFocus
-          aria-label={gt("Search pull requests")}
-          placeholder={gt("Search or paste a pull request link")}
+          aria-label={gt`Search pull requests`}
+          placeholder={gt`Search or paste a pull request link`}
           value={query}
           onChange={(event) => change(event.target.value)}
           onKeyDown={(event) => {
@@ -218,7 +218,7 @@ function PullRequestSearch(props: {
       </InputGroup>
       <div
         role="listbox"
-        aria-label={gt("Pull request")}
+        aria-label={gt`Pull request`}
         className="flex h-64 scrollbar-gutter-both flex-col gap-px overflow-y-auto rounded-lg border border-border/60 p-1"
       >
         {link !== null && choices.length === 0 ? (
@@ -250,7 +250,7 @@ function PullRequestSearch(props: {
             {open.isPending || searching ? (
               <T>Loading pull requests…</T>
             ) : typed ? (
-              gt("No open pull request matches “{query}”.", { query: typed })
+              gt`No open pull request matches “${{ query: typed }}”.`
             ) : (
               <T>No open pull requests.</T>
             )}

@@ -47,9 +47,7 @@ export function ForkMergeControl(props: { readonly conflict: ForkConflict }) {
   const gt = useGT();
   const environmentId = usePrimaryEnvironmentId();
   const [open, setOpen] = useState(false);
-  const label = gt("Upstream changes conflict with {branch}. Merge them with an agent.", {
-    branch: props.conflict.branch,
-  });
+  const label = gt`Upstream changes conflict with ${{ branch: props.conflict.branch }}. Merge them with an agent.`;
   return (
     <SidebarMenuItem className="ml-auto shrink-0">
       <Tooltip>
@@ -116,7 +114,7 @@ function ForkMergeDialog(props: {
   const start = () => {
     props.onOpenChange(false);
     startPromptThread(resolveProject, {
-      title: gt("Merge upstream"),
+      title: gt`Merge upstream`,
       prompt: mergePrompt(conflict),
       modelSelection,
     });
@@ -130,10 +128,7 @@ function ForkMergeDialog(props: {
             <T>Merge upstream with an agent</T>
           </DialogTitle>
           <DialogDescription>
-            {gt(
-              "An agent merges upstream into {branch} in {repo}, resolves the conflicts, then rebuilds and reinstalls T3 Code.",
-              { branch: conflict.branch, repo: conflict.repo },
-            )}
+            {gt`An agent merges upstream into ${{ branch: conflict.branch }} in ${{ repo: conflict.repo }}, resolves the conflicts, then rebuilds and reinstalls T3 Code.`}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>

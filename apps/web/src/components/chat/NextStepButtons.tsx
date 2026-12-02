@@ -20,18 +20,14 @@ export function NextStepButtons(props: {
       .catch((error: unknown) =>
         toastManager.add({
           type: "error",
-          title: gt("Could not send the next step."),
+          title: gt`Could not send the next step.`,
           description: error instanceof Error ? error.message : undefined,
         }),
       )
       .finally(() => setSending(false));
   };
   return (
-    <div
-      role="group"
-      aria-label={gt("Suggested next steps")}
-      className="mb-2 flex flex-wrap gap-1.5"
-    >
+    <div role="group" aria-label={gt`Suggested next steps`} className="mb-2 flex flex-wrap gap-1.5">
       {props.steps.map((step) => (
         <Button
           key={`${step.label}\n${step.prompt}`}

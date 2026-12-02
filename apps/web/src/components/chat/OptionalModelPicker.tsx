@@ -50,7 +50,7 @@ export function OptionalModelPicker(props: {
         )}
         isComposerOwned={false}
         compact
-        {...(selection === null ? { triggerLabel: gt("Thread model") } : {})}
+        {...(selection === null ? { triggerLabel: gt`Thread model` } : {})}
         onInstanceModelChange={(nextInstanceId, nextModel) =>
           props.onChange(createModelSelection(nextInstanceId, nextModel))
         }
@@ -73,8 +73,8 @@ export function OptionalModelPicker(props: {
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={gt("Use the thread's model")}
-          title={gt("Use the thread's model")}
+          aria-label={gt`Use the thread's model`}
+          title={gt`Use the thread's model`}
           onClick={() => props.onChange(null)}
         >
           <XIcon />

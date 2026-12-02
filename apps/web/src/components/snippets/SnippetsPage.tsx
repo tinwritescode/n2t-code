@@ -35,7 +35,7 @@ export function SnippetsPage() {
   return (
     <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none">
       <WorkspacePageHeader electron={isElectron} className="bg-background">
-        <h1 className="truncate text-sm font-medium">{gt("Snippets")}</h1>
+        <h1 className="truncate text-sm font-medium">{gt`Snippets`}</h1>
       </WorkspacePageHeader>
       <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col pt-2 pb-4">
         {pickerEnvironmentId === null ? null : (
@@ -44,7 +44,7 @@ export function SnippetsPage() {
             projectId={null}
             runDisabledReason={
               environmentId === null
-                ? gt("None of your machines can start a thread without a project right now.")
+                ? gt`None of your machines can start a thread without a project right now.`
                 : null
             }
             onRun={run}

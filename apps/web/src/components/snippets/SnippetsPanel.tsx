@@ -104,7 +104,7 @@ export function SnippetsPanel(props: {
                         <Button
                           size="icon-xs"
                           variant="ghost"
-                          aria-label={gt("Edit {name}", { name: snippet.name })}
+                          aria-label={gt`Edit ${{ name: snippet.name }}`}
                           onClick={() => setDraft(snippet)}
                         >
                           <PencilIcon />
@@ -112,7 +112,7 @@ export function SnippetsPanel(props: {
                         <Button
                           size="icon-xs"
                           variant="ghost-destructive"
-                          aria-label={gt("Delete {name}", { name: snippet.name })}
+                          aria-label={gt`Delete ${{ name: snippet.name }}`}
                           onClick={() => remove(snippet.id)}
                         >
                           <Trash2Icon />
@@ -182,23 +182,20 @@ function SnippetForm(props: {
       <Input
         size="sm"
         autoFocus
-        aria-label={gt("Name")}
-        placeholder={gt("Name")}
+        aria-label={gt`Name`}
+        placeholder={gt`Name`}
         value={draft.name}
         onChange={(event) => props.onChange({ ...draft, name: event.target.value })}
       />
       <Textarea
         rows={4}
-        aria-label={gt("Prompt")}
-        placeholder={gt("Prompt")}
+        aria-label={gt`Prompt`}
+        placeholder={gt`Prompt`}
         value={draft.prompt}
         onChange={(event) => props.onChange({ ...draft, prompt: event.target.value })}
       />
       <p className="text-2xs text-muted-foreground">
-        {gt("Write {pr} or {notes} to choose a pull request or add notes when it runs.", {
-          pr: "{{pr}}",
-          notes: "{{notes}}",
-        })}
+        {gt`Write ${{ pr: "{{pr}}" }} or ${{ notes: "{{notes}}" }} to choose a pull request or add notes when it runs.`}
       </p>
       <div className="flex justify-end gap-1.5">
         <Button type="button" size="xs" variant="ghost" onClick={props.onCancel}>

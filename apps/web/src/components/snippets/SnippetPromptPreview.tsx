@@ -17,7 +17,7 @@ export function SnippetPromptPreview(props: { readonly prompt: string }) {
     ) : (
       <Badge key={part.at} variant="info" size="sm" className="mx-0.5">
         {part.kind === "pr" ? <PullRequestIcon aria-hidden /> : <StickyNoteIcon aria-hidden />}
-        {part.kind === "pr" ? gt("Pull request") : gt("Notes")}
+        {part.kind === "pr" ? gt`Pull request` : gt`Notes`}
       </Badge>
     ),
   );
