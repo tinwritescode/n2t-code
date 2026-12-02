@@ -46,6 +46,34 @@ merge() {
   fi
 }
 
+# Signs the app with a self-signed certificate kept in its own keychain. An ad hoc signature
+# changes with every build, so macOS forgets privacy grants such as App Management; a stable
+# certificate keeps them. The keychain and its password stay local, so nothing ever prompts.
+sign_app() {
+  local keychain="$HOME/Library/Keychains/n2t-fork-signing.keychain-db"
+  local password=n2t-fork-signing cert_name="n2t Code Local Signing"
+  if ! security find-certificate -c "$cert_name" "$keychain" >/dev/null 2>&1; then
+    local tmp
+    tmp=$(mktemp -d)
+    # LibreSSL writes a .p12 that `security import` reads; OpenSSL 3's default does not.
+    /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 36500 -subj "/CN=$cert_name" \
+      -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=critical,codeSigning" \
+      -addext "basicConstraints=critical,CA:false" \
+      -keyout "$tmp/key.pem" -out "$tmp/cert.pem" 2>/dev/null
+    /usr/bin/openssl pkcs12 -export -inkey "$tmp/key.pem" -in "$tmp/cert.pem" -out "$tmp/id.p12" -passout "pass:$password"
+    security delete-keychain "$keychain" 2>/dev/null || true
+    security create-keychain -p "$password" "$keychain"
+    security set-keychain-settings "$keychain"
+    security import "$tmp/id.p12" -k "$keychain" -P "$password" -T /usr/bin/codesign >/dev/null
+    security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain" >/dev/null
+    rm -rf "$tmp"
+  fi
+  security unlock-keychain -p "$password" "$keychain"
+  local hash
+  hash=$(security find-certificate -c "$cert_name" -Z "$keychain" | awk '/SHA-1/ { print $NF }')
+  codesign --force --deep --keychain "$keychain" --sign "$hash" "$1"
+}
+
 if $sync; then
   # The fork's commits pushed from elsewhere first, then upstream's. No access to origin skips it.
   progress 5 "Merging origin/$branch"
@@ -79,6 +107,8 @@ if [ "$(basename "$app")" != "$name.app" ]; then
   exit 1
 fi
 echo "Built: $app"
+progress 90 "Signing $name"
+sign_app "$app"
 
 if $sync && $build; then
   progress 95 "Pushing $branch to origin"
