@@ -3971,7 +3971,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       {...threadContextDropTargetProps()}
     >
       {recentSkillSuggestions.length > 0 && (
-        <div role="group" aria-label={gt`Recent skills`} className="mb-2 flex flex-wrap gap-1.5">
+        <div
+          role="group"
+          aria-label={gt`Recent skills`}
+          // Marked attached so the card chrome moves onto the main surface and leaves the chips outside it.
+          data-composer-banner-surface="attached"
+          className="mb-2 flex flex-wrap gap-1.5"
+        >
           {recentSkillSuggestions.map((skill) => (
             <Button
               key={skill.name}
