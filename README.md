@@ -21,7 +21,7 @@
 
 **n2t Code** runs the coding agents already installed on your machine and gives them one fast interface across desktop, web, and remote sessions. Start a thread at your desk, review diffs, or approve the next step from another device.
 
-It works with Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent CLI is set up on your computer, n2t Code can drive it.
+It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent CLI is set up on your computer, n2t Code can drive it.
 
 ## What you get
 
