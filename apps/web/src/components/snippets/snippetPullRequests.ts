@@ -1,4 +1,5 @@
-import { parsePromptLinkPullRequest, promptLinkPullRequestUrl } from "@t3tools/shared/promptLinks";
+import { promptLinkSourceControl } from "@t3tools/client-runtime/prompt-links";
+import { parsePromptLinkPullRequest, promptLinkRepositoryName } from "@t3tools/shared/promptLinks";
 
 import {
   type EnvironmentPullRequestEntry,
@@ -37,8 +38,8 @@ export function snippetPullRequestChoices(
 export function snippetPullRequestLink(
   query: string,
 ): { readonly url: string; readonly repository: string } | null {
-  const link = parsePromptLinkPullRequest(query);
+  const link = parsePromptLinkPullRequest(query, promptLinkSourceControl);
   return link === null
     ? null
-    : { url: promptLinkPullRequestUrl(link), repository: `${link.owner}/${link.name}` };
+    : { url: link.url, repository: promptLinkRepositoryName(link.repository) };
 }
