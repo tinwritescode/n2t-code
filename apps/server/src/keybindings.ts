@@ -121,6 +121,61 @@ const LATE_DEFAULT_KEYBINDINGS: ReadonlyArray<{
   },
 ];
 
+const SHIFTED_SIDEBAR_DEFAULTS: ReadonlyArray<{
+  readonly fromKey: string;
+  readonly toKey: string;
+  readonly command: "issues.open" | "usage.open";
+  readonly when: string;
+}> = [
+  { fromKey: "ctrl+4", toKey: "ctrl+3", command: "issues.open", when: "!terminalFocus && isMac" },
+  { fromKey: "alt+4", toKey: "alt+3", command: "issues.open", when: "!terminalFocus && !isMac" },
+  { fromKey: "ctrl+5", toKey: "ctrl+4", command: "usage.open", when: "!terminalFocus && isMac" },
+  { fromKey: "alt+5", toKey: "alt+4", command: "usage.open", when: "!terminalFocus && !isMac" },
+];
+
+// Previous fork builds wrote snippets.open (at position 3) into keybindings.json; drop it on
+// startup and shift untouched Issues/Usage position defaults back to 3 and 4.
+function migrateRemovedSnippetsKeybindings(entries: readonly unknown[]): readonly unknown[] | null {
+  let removedSnippets = false;
+  const remaining: unknown[] = [];
+  for (const entry of entries) {
+    if (Predicate.isObject(entry) && entry.command === "snippets.open") {
+      removedSnippets = true;
+      continue;
+    }
+    remaining.push(entry);
+  }
+  if (!removedSnippets) return null;
+  const shiftFor = (entry: unknown) =>
+    Predicate.isObject(entry)
+      ? SHIFTED_SIDEBAR_DEFAULTS.find(
+          (shift) =>
+            entry.command === shift.command &&
+            entry.key === shift.fromKey &&
+            entry.when === shift.when,
+        )
+      : undefined;
+  const occupiedContexts = new Set<string>();
+  for (const entry of remaining) {
+    if (shiftFor(entry)) continue;
+    const decoded = decodeKeybindingRuleExit(entry);
+    if (decoded._tag !== "Success") continue;
+    const context = keybindingShortcutContext(decoded.value);
+    if (context) occupiedContexts.add(context);
+  }
+  return remaining.map((entry) => {
+    const shift = shiftFor(entry);
+    if (!shift) return entry;
+    const candidate: KeybindingRule = {
+      key: shift.toKey,
+      command: shift.command,
+      when: shift.when,
+    };
+    const context = keybindingShortcutContext(candidate);
+    return context && occupiedContexts.has(context) ? entry : candidate;
+  });
+}
+
 function keybindingShortcutContext(rule: KeybindingRule): string | null {
   const parsed = parseKeybindingShortcut(rule.key);
   if (!parsed) return null;
@@ -495,6 +550,14 @@ const make = Effect.gen(function* () {
         }
         yield* Cache.invalidate(resolvedConfigCache, resolvedConfigCacheKey);
         return;
+      }
+
+      const rawEntries = decodeRawKeybindingsEntriesExit(yield* readRawConfig);
+      if (rawEntries._tag === "Success") {
+        const migrated = migrateRemovedSnippetsKeybindings(rawEntries.value);
+        if (migrated) {
+          yield* writeConfigAtomically(migrated);
+        }
       }
 
       const runtimeConfig = yield* loadRuntimeCustomKeybindingsConfig();

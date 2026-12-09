@@ -533,4 +533,57 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
       assert.equal(persistedRaw, "{ not-json");
     }).pipe(Effect.provide(layerKeybindings())),
   );
+
+  it.effect("removes retired snippets.open rules and shifts sidebar page defaults on startup", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+      yield* fs.writeFileString(
+        keybindingsConfigPath,
+        JSON.stringify([
+          { key: "mod+shift+y", command: "terminal.toggle" },
+          { key: "ctrl+3", command: "snippets.open", when: "!terminalFocus && isMac" },
+          { key: "alt+3", command: "snippets.open", when: "!terminalFocus && !isMac" },
+          { key: "ctrl+4", command: "issues.open", when: "!terminalFocus && isMac" },
+          { key: "alt+4", command: "issues.open", when: "!terminalFocus && !isMac" },
+          { key: "ctrl+5", command: "usage.open", when: "!terminalFocus && isMac" },
+          { key: "alt+5", command: "usage.open", when: "!terminalFocus && !isMac" },
+        ]),
+      );
+
+      const configState = yield* Effect.gen(function* () {
+        const keybindings = yield* Keybindings.Keybindings;
+        yield* keybindings.syncDefaultKeybindingsOnStartup;
+        return yield* keybindings.loadConfigState;
+      });
+
+      assert.deepEqual(configState.issues, []);
+      const persisted = yield* readKeybindingsConfig(keybindingsConfigPath);
+      assert.isFalse(persisted.some((entry) => String(entry.command) === "snippets.open"));
+      assert.isTrue(
+        persisted.some(
+          (entry) => entry.command === "terminal.toggle" && entry.key === "mod+shift+y",
+        ),
+      );
+      assert.isTrue(
+        persisted.some(
+          (entry) =>
+            entry.command === "issues.open" &&
+            entry.key === "ctrl+3" &&
+            entry.when === "!terminalFocus && isMac",
+        ),
+      );
+      assert.isTrue(
+        persisted.some(
+          (entry) =>
+            entry.command === "usage.open" &&
+            entry.key === "ctrl+4" &&
+            entry.when === "!terminalFocus && isMac",
+        ),
+      );
+      assert.isFalse(
+        persisted.some((entry) => entry.command === "usage.open" && entry.key === "ctrl+5"),
+      );
+    }).pipe(Effect.provide(layerKeybindings())),
+  );
 });
