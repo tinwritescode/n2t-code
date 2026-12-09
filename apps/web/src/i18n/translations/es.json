@@ -6634,7 +6634,6 @@
       }
     ]
   ],
-  "cb3dd704b889b41b": "Los chats laterales no están disponibles en este hilo.",
   "e45dcf348dd8213e": "Esta conexión no puede cambiar hilos.",
   "4cf9f622f256004d": "Falta la carpeta de trabajo",
   "4a57287a5c4bd4c6": "Preparando la máquina",
@@ -7733,7 +7732,6 @@
   "e80ac53c256085a3": "Archivos",
   "40fbe6a49d8e0c2b": "Diff",
   "3b14d39c5094189f": "Elementos vinculados",
-  "573006be6ff2bd4e": "Fragmentos",
   "1764defd1d3b1deb": "Dispositivo",
   "c3117cc485d775d5": "Mira un simulador de iOS o un emulador de Android.",
   "e00d3a5841d2ccdc": "Haz una pregunta aparte mientras este hilo sigue trabajando.",
@@ -17476,7 +17474,6 @@
   "f5ba039534aba954": "Uso: Mostrar u ocultar",
   "bc6683b797e9a059": "Ajustes: Abrir",
   "d9efb6cdea1870c7": "Pull requests: Abrir",
-  "f0394eb26c287123": "Fragmentos: Abrir",
   "89eed1f835a6ddd3": "Issues: Abrir",
   "29da4b42e31e8c18": "Tema: seleccionar",
   "3c179a2c2a4a2564": "Apariencia: alternar",
@@ -22165,24 +22162,6 @@
     " desde el botón de actualizar."
   ],
   "9e415f0ae5ad30e1": "Actualización del proveedor interrumpida",
-  "5d70d8f4b4a9f151": "Notas",
-  "fb8f92452fa6a60b": "Notas (opcional)",
-  "df2ab4977e57f929": "Busca o pega el enlace de un pull request",
-  "3c69c4d1cf9410ac": ["Ningún pull request abierto coincide con «", ["query"], "»."],
-  "4e87e902dffe3485": "Ejecutar",
-  "5410a440b485e685": "Cargando pull requests…",
-  "dda90c94ea6b854d": "No hay pull requests abiertos.",
-  "aff81855de434720": [
-    "Escribe ",
-    ["pr"],
-    " o ",
-    ["notes"],
-    " para elegir un pull request o añadir notas al ejecutarlo."
-  ],
-  "9f82b0c29367e325": "Nuevo fragmento",
-  "6df754ae1f6b3e85": "No hay fragmentos",
-  "54ea946646720cef": "Guarda un prompt una vez y ejecútalo en un chat lateral con un clic.",
-  "d03d0711fd9f2e00": "Ejecutar…",
   "aed147971ae54e39": "No se pudo copiar",
   "6f1987ad33d55517": ["Saturación y brillo de ", ["label"]],
   "7370efcc114209eb": ["Saturación de ", ["label"]],

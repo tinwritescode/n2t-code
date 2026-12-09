@@ -6578,7 +6578,6 @@
       }
     ]
   ],
-  "cb3dd704b889b41b": "Sidochattar är inte tillgängliga i den här tråden.",
   "e45dcf348dd8213e": "Den här anslutningen kan inte ändra trådar.",
   "4cf9f622f256004d": "Arbetsmappen saknas",
   "4a57287a5c4bd4c6": "Förbereder dator",
@@ -7671,7 +7670,6 @@
   "e80ac53c256085a3": "Filer",
   "40fbe6a49d8e0c2b": "Diff",
   "3b14d39c5094189f": "Länkade objekt",
-  "573006be6ff2bd4e": "Snippets",
   "1764defd1d3b1deb": "Enhet",
   "c3117cc485d775d5": "Titta på en iOS-simulator eller Android-emulator.",
   "e00d3a5841d2ccdc": "Ställ en sidofråga medan tråden fortsätter arbeta.",
@@ -17392,7 +17390,6 @@
   "f5ba039534aba954": "Användning: Visa eller dölj",
   "bc6683b797e9a059": "Inställningar: Öppna",
   "d9efb6cdea1870c7": "Pull requests: Öppna",
-  "f0394eb26c287123": "Snippets: Öppna",
   "89eed1f835a6ddd3": "Issues: Öppna",
   "29da4b42e31e8c18": "Tema: välj",
   "3c179a2c2a4a2564": "Utseende: växla mellan",
@@ -22056,24 +22053,6 @@
     " igen med uppdateringsknappen."
   ],
   "9e415f0ae5ad30e1": "Leverantörsuppdateringen avbröts",
-  "5d70d8f4b4a9f151": "Anteckningar",
-  "fb8f92452fa6a60b": "Anteckningar (valfritt)",
-  "df2ab4977e57f929": "Sök eller klistra in en länk till en pull request",
-  "3c69c4d1cf9410ac": ["Ingen öppen pull request matchar ”", ["query"], "”."],
-  "4e87e902dffe3485": "Kör",
-  "5410a440b485e685": "Läser in pull requests…",
-  "dda90c94ea6b854d": "Inga öppna pull requests.",
-  "aff81855de434720": [
-    "Skriv ",
-    ["pr"],
-    " eller ",
-    ["notes"],
-    " för att välja en pull request eller lägga till anteckningar när den körs."
-  ],
-  "9f82b0c29367e325": "Nytt snippet",
-  "6df754ae1f6b3e85": "Inga snippets",
-  "54ea946646720cef": "Spara en prompt en gång och kör den sedan i en sidochatt med ett klick.",
-  "d03d0711fd9f2e00": "Kör…",
   "aed147971ae54e39": "Kunde inte kopiera",
   "6f1987ad33d55517": ["Mättnad och ljusstyrka för ", ["label"]],
   "7370efcc114209eb": ["Mättnad för ", ["label"]],

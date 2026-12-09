@@ -1,10 +1,4 @@
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ChartNoAxesColumnIcon,
-  SettingsIcon,
-  ZapIcon,
-} from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import type { KeybindingCommand } from "@t3tools/contracts";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
@@ -259,10 +253,6 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
       search: readPullRequestListPreferences(),
     });
   };
-  const handleSnippetsClick = () => {
-    closeMobileSidebar();
-    void navigate({ to: "/snippets" });
-  };
   const handleIssuesClick = () => {
     closeMobileSidebar();
     void navigate({ to: "/issues", search: readIssueListPreferences() });
@@ -311,12 +301,6 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               onClick={handlePullRequestsClick}
             />
           ) : null}
-          <SidebarUtilityItem
-            icon={<ZapIcon />}
-            label={gt`Snippets`}
-            command="snippets.open"
-            onClick={handleSnippetsClick}
-          />
           {issuesSupported && !hiddenEntries.includes("issues") ? (
             <SidebarUtilityItem
               icon={<IssueGlyph.issue />}

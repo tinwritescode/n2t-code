@@ -89,7 +89,6 @@ export const STATIC_KEYBINDING_COMMANDS = [
   "usage.open",
   "settings.open",
   "pullRequests.open",
-  "snippets.open",
   "issues.open",
   "theme.select",
   "appearance.cycle",

@@ -7369,7 +7369,6 @@
       }
     ]
   ],
-  "cb3dd704b889b41b": "Czaty boczne nie są dostępne w tym wątku.",
   "e45dcf348dd8213e": "To połączenie nie może zmieniać wątków.",
   "4cf9f622f256004d": "Brak folderu roboczego",
   "4a57287a5c4bd4c6": "Przygotowywanie komputera",
@@ -8501,7 +8500,6 @@
   "e80ac53c256085a3": "Pliki",
   "40fbe6a49d8e0c2b": "Diff",
   "3b14d39c5094189f": "Powiązane elementy",
-  "573006be6ff2bd4e": "Snippety",
   "1764defd1d3b1deb": "Urządzenie",
   "c3117cc485d775d5": "Oglądaj symulator iOS lub emulator Android.",
   "e00d3a5841d2ccdc": "Zadaj poboczne pytanie, podczas gdy ten wątek dalej pracuje.",
@@ -18905,7 +18903,6 @@
   "f5ba039534aba954": "Użycie: Przełącznik",
   "bc6683b797e9a059": "Ustawienia: Otwórz",
   "d9efb6cdea1870c7": "Pull requesty: Otwórz",
-  "f0394eb26c287123": "Snippety: Otwórz",
   "89eed1f835a6ddd3": "Zgłoszenia: Otwórz",
   "29da4b42e31e8c18": "Motyw: Wybierz",
   "3c179a2c2a4a2564": "Wygląd: Przełączaj",
@@ -23810,24 +23807,6 @@
     " ponownie z przycisku aktualizacji."
   ],
   "9e415f0ae5ad30e1": "Aktualizacja dostawcy przerwana",
-  "5d70d8f4b4a9f151": "Notatki",
-  "fb8f92452fa6a60b": "Notatki (opcjonalnie)",
-  "df2ab4977e57f929": "Wyszukaj lub wklej link do pull requesta",
-  "3c69c4d1cf9410ac": ["Żaden otwarty pull request nie pasuje do „", ["query"], "”."],
-  "4e87e902dffe3485": "Uruchom",
-  "5410a440b485e685": "Wczytywanie pull requestów…",
-  "dda90c94ea6b854d": "Brak otwartych pull requestów.",
-  "aff81855de434720": [
-    "Wpisz ",
-    ["pr"],
-    " lub ",
-    ["notes"],
-    ", aby przy uruchomieniu wybrać pull request lub dodać notatki."
-  ],
-  "9f82b0c29367e325": "Nowy snippet",
-  "6df754ae1f6b3e85": "Brak snippetów",
-  "54ea946646720cef": "Zapisz prompt raz, a potem uruchamiaj go w czacie bocznym jednym kliknięciem.",
-  "d03d0711fd9f2e00": "Uruchom…",
   "aed147971ae54e39": "Nie udało się skopiować",
   "6f1987ad33d55517": ["Nasycenie i jasność: ", ["label"]],
   "7370efcc114209eb": ["Nasycenie: ", ["label"]],

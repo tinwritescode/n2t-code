@@ -38,16 +38,13 @@ export type SideChatMessage = Pick<
 > & { readonly titleSeed: string };
 
 /** What a new side chat starts with: a message it sends, or a prompt left unsent in its composer. */
-type SideChatStart = {
-  readonly message?: SideChatMessage;
-  readonly draft?: string;
-  readonly modelOverride?: ModelSelection;
-};
+type SideChatStart = { readonly message?: SideChatMessage; readonly draft?: string };
 
 /**
- * Starts side chats from `threadRef`, or offers none when null. `open` forks the thread, sends
- * `message` with `readSettings()` (or `modelOverride`) and shows the tab; `openDraft` leaves
- * `draft` unsent in its composer and returns false at once if another side chat is still starting.
+ * Starts side chats from `threadRef`, or offers none when it is null. `open` forks the thread,
+ * sends `message` with `readSettings()` and shows the tab; it resolves false when the side chat did
+ * not start. `openDraft` leaves `draft` unsent in the side chat's composer instead, and returns false
+ * at once when another side chat is still starting, so the caller can keep what it would have sent.
  */
 export function useSideChat(input: {
   readonly threadRef: ScopedThreadRef | null;
@@ -79,10 +76,8 @@ export function useSideChat(input: {
     content: SideChatStart,
     reuseUnconfirmed = true,
   ): Promise<boolean> => {
-    const { message, draft, modelOverride } = content;
-    const settings = input.readSettings();
-    const { runtimeMode } = settings;
-    const modelSelection = modelOverride ?? settings.modelSelection;
+    const { message, draft } = content;
+    const { runtimeMode, modelSelection } = input.readSettings();
     const reused = reuseUnconfirmed
       ? unconfirmedForks.readReusable(threadRef, (targetThreadId) =>
           readThreadShell(scopeThreadRef(threadRef.environmentId, targetThreadId)),
@@ -186,12 +181,7 @@ export function useSideChat(input: {
   };
   return {
     available: input.threadRef !== null,
-    open: useStableCallback((message?: SideChatMessage, modelOverride?: ModelSelection) =>
-      begin({
-        ...(message ? { message } : {}),
-        ...(modelOverride ? { modelOverride } : {}),
-      }),
-    ),
+    open: useStableCallback((message?: SideChatMessage) => begin(message ? { message } : {})),
     openDraft: useStableCallback((draft: string) => {
       if (!input.threadRef || pendingRef.current) return false;
       void begin({ draft });

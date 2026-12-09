@@ -6708,7 +6708,6 @@
       }
     ]
   ],
-  "cb3dd704b889b41b": "Nebenchats sind in diesem Thread nicht verfügbar.",
   "e45dcf348dd8213e": "Diese Verbindung kann keine Threads ändern.",
   "4cf9f622f256004d": "Arbeitsordner fehlt",
   "4a57287a5c4bd4c6": "Rechner wird vorbereitet",
@@ -7795,7 +7794,6 @@
   "e80ac53c256085a3": "Dateien",
   "40fbe6a49d8e0c2b": "Diff",
   "3b14d39c5094189f": "Verknüpfte Elemente",
-  "573006be6ff2bd4e": "Snippets",
   "1764defd1d3b1deb": "Gerät",
   "c3117cc485d775d5": "Einen iOS-Simulator oder Android-Emulator ansehen.",
   "e00d3a5841d2ccdc": "Stelle eine Nebenfrage, während dieser Thread weiterarbeitet.",
@@ -17568,7 +17566,6 @@
   "f5ba039534aba954": "Nutzung: Umschalten",
   "bc6683b797e9a059": "Einstellungen: Öffnen",
   "d9efb6cdea1870c7": "Pull Requests: Öffnen",
-  "f0394eb26c287123": "Snippets: Öffnen",
   "89eed1f835a6ddd3": "Issues: Öffnen",
   "29da4b42e31e8c18": "Design: Auswählen",
   "3c179a2c2a4a2564": "Darstellung: Wechseln",
@@ -22260,24 +22257,6 @@
     " erneut über die Update-Schaltfläche."
   ],
   "9e415f0ae5ad30e1": "Anbieter-Update unterbrochen",
-  "5d70d8f4b4a9f151": "Notizen",
-  "fb8f92452fa6a60b": "Notizen (optional)",
-  "df2ab4977e57f929": "Suchen oder Pull-Request-Link einfügen",
-  "3c69c4d1cf9410ac": ["Kein offener Pull Request passt zu „", ["query"], "“."],
-  "4e87e902dffe3485": "Ausführen",
-  "5410a440b485e685": "Pull Requests werden geladen…",
-  "dda90c94ea6b854d": "Keine offenen Pull Requests.",
-  "aff81855de434720": [
-    "Schreibe ",
-    ["pr"],
-    " oder ",
-    ["notes"],
-    ", um beim Ausführen einen Pull Request zu wählen oder Notizen hinzuzufügen."
-  ],
-  "9f82b0c29367e325": "Neues Snippet",
-  "6df754ae1f6b3e85": "Keine Snippets",
-  "54ea946646720cef": "Speichere einen Prompt einmal und führe ihn dann mit einem Klick in einem Nebenchat aus.",
-  "d03d0711fd9f2e00": "Ausführen…",
   "aed147971ae54e39": "Kopieren fehlgeschlagen",
   "6f1987ad33d55517": ["Sättigung und Helligkeit von ", ["label"]],
   "7370efcc114209eb": ["Sättigung von ", ["label"]],

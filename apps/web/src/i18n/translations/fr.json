@@ -6682,7 +6682,6 @@
       }
     ]
   ],
-  "cb3dd704b889b41b": "Les discussions annexes ne sont pas disponibles dans ce fil.",
   "e45dcf348dd8213e": "Cette connexion ne peut pas modifier les fils.",
   "4cf9f622f256004d": "Dossier de travail introuvable",
   "4a57287a5c4bd4c6": "Préparation de la machine",
@@ -7780,7 +7779,6 @@
   "e80ac53c256085a3": "Fichiers",
   "40fbe6a49d8e0c2b": "Diff",
   "3b14d39c5094189f": "Éléments associés",
-  "573006be6ff2bd4e": "Extraits",
   "1764defd1d3b1deb": "Appareil",
   "c3117cc485d775d5": "Regardez un simulateur iOS ou un émulateur Android.",
   "e00d3a5841d2ccdc": "Posez une question annexe pendant que ce fil continue de travailler.",
@@ -17568,7 +17566,6 @@
   "f5ba039534aba954": "Utilisation : Afficher ou masquer",
   "bc6683b797e9a059": "Paramètres : Ouvrir",
   "d9efb6cdea1870c7": "Pull requests : Ouvrir",
-  "f0394eb26c287123": "Snippets : Ouvrir",
   "89eed1f835a6ddd3": "Issues : Ouvrir",
   "29da4b42e31e8c18": "Thème : sélectionner",
   "3c179a2c2a4a2564": "Apparence : alterner",
@@ -22286,24 +22283,6 @@
     " depuis le bouton de mise à jour."
   ],
   "9e415f0ae5ad30e1": "Mise à jour du fournisseur interrompue",
-  "5d70d8f4b4a9f151": "Notes",
-  "fb8f92452fa6a60b": "Notes (facultatif)",
-  "df2ab4977e57f929": "Rechercher ou coller le lien d’une pull request",
-  "3c69c4d1cf9410ac": ["Aucune pull request ouverte ne correspond à « ", ["query"], " »."],
-  "4e87e902dffe3485": "Lancer",
-  "5410a440b485e685": "Chargement des pull requests…",
-  "dda90c94ea6b854d": "Aucune pull request ouverte.",
-  "aff81855de434720": [
-    "Écrivez ",
-    ["pr"],
-    " ou ",
-    ["notes"],
-    " pour choisir une pull request ou ajouter des notes à l’exécution."
-  ],
-  "9f82b0c29367e325": "Nouvel extrait",
-  "6df754ae1f6b3e85": "Aucun extrait",
-  "54ea946646720cef": "Enregistrez un prompt une fois, puis lancez-le dans une discussion annexe en un clic.",
-  "d03d0711fd9f2e00": "Lancer…",
   "aed147971ae54e39": "Échec de la copie",
   "6f1987ad33d55517": ["Saturation et luminosité de ", ["label"]],
   "7370efcc114209eb": ["Saturation de ", ["label"]],

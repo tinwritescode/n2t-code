@@ -125,7 +125,6 @@ export function installCommandPaletteCommands(
       "pullRequests.open": openPage(() =>
         router.navigate({ to: "/pull-requests", search: readPullRequestListPreferences() }),
       ),
-      "snippets.open": openPage(() => router.navigate({ to: "/snippets" })),
       "issues.open": openPage(() =>
         router.navigate({ to: "/issues", search: readIssueListPreferences() }),
       ),

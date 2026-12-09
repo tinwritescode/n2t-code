@@ -61,7 +61,6 @@ type WhenToken =
 const SIDEBAR_PAGE_KEYBINDING_COMMANDS = [
   "settings.open",
   "pullRequests.open",
-  "snippets.open",
   "issues.open",
   "usage.open",
 ] as const;

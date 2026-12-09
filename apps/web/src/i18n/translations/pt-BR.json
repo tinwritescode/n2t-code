@@ -6641,7 +6641,6 @@
       }
     ]
   ],
-  "cb3dd704b889b41b": "Chats paralelos não estão disponíveis nesta conversa.",
   "e45dcf348dd8213e": "Esta conexão não pode alterar threads.",
   "4cf9f622f256004d": "Pasta de trabalho ausente",
   "4a57287a5c4bd4c6": "Preparando a máquina",
@@ -7733,7 +7732,6 @@
   "e80ac53c256085a3": "Arquivos",
   "40fbe6a49d8e0c2b": "Diff",
   "3b14d39c5094189f": "Itens vinculados",
-  "573006be6ff2bd4e": "Snippets",
   "1764defd1d3b1deb": "Dispositivo",
   "c3117cc485d775d5": "Acompanhe um iOS Simulator ou Android Emulator.",
   "e00d3a5841d2ccdc": "Faça uma pergunta paralela enquanto esta thread continua trabalhando.",
@@ -17519,7 +17517,6 @@
   "f5ba039534aba954": "Uso: Mostrar ou ocultar",
   "bc6683b797e9a059": "Configurações: Abrir",
   "d9efb6cdea1870c7": "Pull requests: Abrir",
-  "f0394eb26c287123": "Snippets: Abrir",
   "89eed1f835a6ddd3": "Issues: Abrir",
   "29da4b42e31e8c18": "Tema: selecionar",
   "3c179a2c2a4a2564": "Aparência: alternar ciclicamente",
@@ -22195,24 +22192,6 @@
     " novamente pelo botão de atualização."
   ],
   "9e415f0ae5ad30e1": "Atualização do provedor interrompida",
-  "5d70d8f4b4a9f151": "Notas",
-  "fb8f92452fa6a60b": "Notas (opcional)",
-  "df2ab4977e57f929": "Pesquise ou cole o link de um pull request",
-  "3c69c4d1cf9410ac": ["Nenhum pull request aberto corresponde a “", ["query"], "”."],
-  "4e87e902dffe3485": "Executar",
-  "5410a440b485e685": "Carregando pull requests…",
-  "dda90c94ea6b854d": "Nenhum pull request aberto.",
-  "aff81855de434720": [
-    "Escreva ",
-    ["pr"],
-    " ou ",
-    ["notes"],
-    " para escolher um pull request ou adicionar notas ao executar."
-  ],
-  "9f82b0c29367e325": "Novo snippet",
-  "6df754ae1f6b3e85": "Nenhum snippet",
-  "54ea946646720cef": "Salve um prompt uma vez e execute-o em um chat paralelo com um clique.",
-  "d03d0711fd9f2e00": "Executar…",
   "aed147971ae54e39": "Falha ao copiar",
   "6f1987ad33d55517": ["Saturação e brilho de ", ["label"]],
   "7370efcc114209eb": ["Saturação de ", ["label"]],

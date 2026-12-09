@@ -41,9 +41,8 @@ describe("command palette shortcuts", () => {
     for (const [key, pathname] of [
       ["1", "/settings"],
       ["2", "/pull-requests"],
-      ["3", "/snippets"],
-      ["4", "/issues"],
-      ["5", "/usage"],
+      ["3", "/issues"],
+      ["4", "/usage"],
     ] as const) {
       await userEvent.keyboard(`{Control>}${key}{/Control}`);
       await vi.waitFor(() => expect(screen.router!.state.location.pathname).toBe(pathname));

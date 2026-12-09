@@ -6505,7 +6505,6 @@
       }
     ]
   ],
-  "cb3dd704b889b41b": "Side chats are not available in this thread.",
   "e45dcf348dd8213e": "This connection cannot change threads.",
   "4cf9f622f256004d": "Workspace folder missing",
   "4a57287a5c4bd4c6": "Preparing machine",
@@ -7594,7 +7593,6 @@
   "e80ac53c256085a3": "Files",
   "40fbe6a49d8e0c2b": "Diff",
   "3b14d39c5094189f": "Linked items",
-  "573006be6ff2bd4e": "Snippets",
   "1764defd1d3b1deb": "Device",
   "c3117cc485d775d5": "Watch an iOS Simulator or Android Emulator.",
   "e00d3a5841d2ccdc": "Ask a side question while this thread keeps working.",
@@ -17282,7 +17280,6 @@
   "f5ba039534aba954": "Usage: Toggle",
   "bc6683b797e9a059": "Settings: Open",
   "d9efb6cdea1870c7": "Pull Requests: Open",
-  "f0394eb26c287123": "Snippets: Open",
   "89eed1f835a6ddd3": "Issues: Open",
   "29da4b42e31e8c18": "Theme: Select",
   "3c179a2c2a4a2564": "Appearance: Cycle",
@@ -21904,24 +21901,6 @@
     " again from the update button."
   ],
   "9e415f0ae5ad30e1": "Provider update interrupted",
-  "5d70d8f4b4a9f151": "Notes",
-  "fb8f92452fa6a60b": "Notes (optional)",
-  "df2ab4977e57f929": "Search or paste a pull request link",
-  "3c69c4d1cf9410ac": ["No open pull request matches “", ["query"], "”."],
-  "4e87e902dffe3485": "Run",
-  "5410a440b485e685": "Loading pull requests…",
-  "dda90c94ea6b854d": "No open pull requests.",
-  "aff81855de434720": [
-    "Write ",
-    ["pr"],
-    " or ",
-    ["notes"],
-    " to choose a pull request or add notes when it runs."
-  ],
-  "9f82b0c29367e325": "New snippet",
-  "6df754ae1f6b3e85": "No snippets",
-  "54ea946646720cef": "Save a prompt once, then run it in a side chat with one click.",
-  "d03d0711fd9f2e00": "Run…",
   "aed147971ae54e39": "Failed to copy",
   "6f1987ad33d55517": [["label"], " saturation and brightness"],
   "7370efcc114209eb": [["label"], " saturation"],
