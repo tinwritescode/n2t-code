@@ -719,6 +719,16 @@ export default function ChatView(props: ChatViewProps) {
   );
   const serverVisibleTurnItems = useQuietThreadVisibleTurnItems(routeThreadDetailRef);
   const serverThreadHistory = useThreadHistory(routeThreadDetailRef);
+  const loadOldestTimelineHistory = (signal: AbortSignal) => {
+    if (routeThreadDetailRef === null) return;
+    return loadEarlierThreadHistory(
+      {
+        environmentId: routeThreadDetailRef.environmentId,
+        input: { threadId: routeThreadDetailRef.threadId, throughStart: true },
+      },
+      { signal },
+    );
+  };
   const hasDeferredTurnWork = serverVisibleTurnItems.some(
     (row) => row.item.deferredWork?.deferredTurn === true,
   );
@@ -1708,11 +1718,6 @@ export default function ChatView(props: ChatViewProps) {
     composerRef,
     setThreadError,
   });
-  const questionProvider = activePendingUserInput
-    ? serverProjection?.runtimeRequests.find(
-        (request) => request.id === activePendingUserInput.requestId,
-      )?.nativeRequestRef?.driver
-    : undefined;
   const [heldApprovalRequestIds, setHeldApprovalRequestIds] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -2590,6 +2595,7 @@ export default function ChatView(props: ChatViewProps) {
     attachComposerOverlay: attachFollowComposerOverlay,
   } = useTimelineFollow({
     legendListRef,
+    loadOldestHistory: serverThreadHistory.hasMoreHistory ? loadOldestTimelineHistory : undefined,
     composerTimelineInset,
     routeThreadKey,
     activeThreadKey,
@@ -3602,6 +3608,8 @@ export default function ChatView(props: ChatViewProps) {
   const sendPreviewAnnotationStable = useStableCallback(sendPreviewAnnotation);
   const onComposerResumeStable = useStableCallback(onResume);
   const onComposerCompactContextStable = useStableCallback(onCompactContext);
+  // Rebuilt on every item update but only read from key handlers, so the composer can skip those.
+  const readPromptHistoryStable = useStableCallback(readPromptHistory);
   // Read from the projection the footer renders, so the scroll below sees the new message.
   const pendingGuestMessageIds =
     serverProjection?.thread.guestShare?.messages.flatMap((message) =>
@@ -4363,7 +4371,7 @@ export default function ChatView(props: ChatViewProps) {
                                 activeThreadId={activeThreadId}
                                 activeThread={activeThread}
                                 activeThreadRuns={serverProjection?.runs ?? EMPTY_RUNS}
-                                readPromptHistory={readPromptHistory}
+                                readPromptHistory={readPromptHistoryStable}
                                 forceExpandedOnMobile={
                                   forceExpandedMobileComposer && isDraftHeroState
                                 }
@@ -4428,7 +4436,6 @@ export default function ChatView(props: ChatViewProps) {
                                 pendingApprovals={pendingApprovals}
                                 onHeldRequestIdsChange={onHeldRequestIdsChange}
                                 pendingUserInputs={pendingUserInputs}
-                                questionProvider={questionProvider}
                                 activePendingIsResponding={activePendingIsResponding}
                                 respondingRequestIds={respondingRequestIds}
                                 runtimeMode={runtimeMode}
