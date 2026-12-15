@@ -5,11 +5,10 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { ModelSelection } from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { useNavigate } from "@tanstack/react-router";
-import { useGT } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 import { useRef } from "react";
 
 import { toastManager } from "~/components/ui/toast";
-import { m } from "~/i18n/messages";
 import { newMessageId, newThreadId } from "~/lib/utils";
 import { resolveProjectDefaultProviderModelSelection } from "../providerInstances";
 import { readEnvironment, readEnvironmentProviders } from "../state/environments";
@@ -31,6 +30,7 @@ export interface PromptThread {
  */
 export function useStartPromptThread() {
   const gt = useGT();
+  const messages = useMessages();
   const navigate = useNavigate();
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
   const pendingRef = useRef(false);
@@ -93,7 +93,7 @@ export function useStartPromptThread() {
         toastManager.add({
           type: "error",
           title: couldNotStart,
-          description: thrownErrorMessage(error, m) ?? undefined,
+          description: thrownErrorMessage(error, messages) ?? undefined,
         }),
       )
       .finally(() => {

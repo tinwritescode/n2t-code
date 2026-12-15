@@ -213,6 +213,87 @@ merge() {
   fi
 }
 
+run_headless_fix() {
+  local agent=$1 error_output=$2
+  local prompt
+  prompt=$(printf 'After merging upstream/main into branch %s in %s, typecheck/lint failed on fork-modified files:\n\n%s\n\nRead .fork/FEATURES.md first. Fix the type/lint/import errors in the affected fork files so vp run check passes, keeping both upstream changes and every fork feature.\nDo NOT run git commit, git push, or scripts/fork/update.sh — the caller verifies and commits.\n' \
+    "$branch" "$repo" "$error_output")
+
+  echo "Running headless semantic fix ($agent)..."
+  case "$agent" in
+    claude)
+      env -u CLAUDECODE claude -p \
+        --permission-mode dontAsk \
+        --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git status:*),Bash(git diff:*),Bash(git show:*),Bash(git log:*),Bash(vp:*)" \
+        --no-session-persistence \
+        "$prompt"
+      ;;
+    codex)
+      codex exec \
+        --ephemeral \
+        --sandbox workspace-write \
+        -C "$repo" \
+        "$prompt"
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+verify_fork_after_sync() {
+  local before_head=$1
+  [ "$(git rev-parse HEAD)" != "$before_head" ] || return 0
+  command -v vp >/dev/null 2>&1 || return 0
+
+  if git diff --name-only "$before_head"..HEAD | grep -qx "pnpm-lock.yaml"; then
+    pnpm install --frozen-lockfile --yes
+  fi
+
+  local -a fork_ts=()
+  local file
+  while IFS= read -r file; do
+    [ -f "$file" ] && fork_ts+=("$file")
+  done < <(git diff --name-only --diff-filter=AM upstream/main -- '*.ts' '*.tsx')
+
+  [ "${#fork_ts[@]}" -gt 0 ] || return 0
+
+  progress 23 "Checking fork compatibility with upstream"
+  local check_output
+  if check_output=$(vp run check "${fork_ts[@]}" 2>&1); then
+    return 0
+  fi
+
+  echo "$check_output" >&2
+  if ! $auto_resolve; then
+    git reset --hard "$before_head"
+    echo "Fork files failed checks after merging upstream/main; rolled back." >&2
+    exit 3
+  fi
+
+  local agent
+  agent=$(select_resolve_agent)
+  if [ -z "$agent" ] || ! run_headless_fix "$agent" "$check_output"; then
+    git reset --hard "$before_head"
+    echo "Could not auto-fix fork compatibility after merging upstream/main; rolled back." >&2
+    exit 3
+  fi
+
+  if ! vp run check "${fork_ts[@]}"; then
+    vp fmt "${fork_ts[@]}" >/dev/null 2>&1 || true
+    if ! vp run check "${fork_ts[@]}"; then
+      git reset --hard "$before_head"
+      echo "Auto-fix for fork compatibility failed verification; rolled back." >&2
+      exit 3
+    fi
+  fi
+
+  if [ -n "$(git status --porcelain)" ]; then
+    git add -u
+    git commit -m "chore(fork): adapt fork files after upstream merge"
+  fi
+}
+
 # Signs the app with a self-signed certificate kept in its own keychain. An ad hoc signature
 # changes with every build, so macOS forgets privacy grants such as App Management; a stable
 # certificate keeps them. The keychain and its password stay local, so nothing ever prompts.
@@ -242,12 +323,14 @@ sign_app() {
 }
 
 if $sync; then
+  pre_sync_head=$(git rev-parse HEAD)
   # The fork's commits pushed from elsewhere first, then upstream's. No access to origin skips it.
   progress 5 "Merging origin/$branch"
   if git fetch origin "$branch"; then merge "origin/$branch"; fi
   progress 15 "Merging upstream/main"
   git fetch upstream main
   merge upstream/main
+  verify_fork_after_sync "$pre_sync_head"
 fi
 
 out="$repo/release/fork"
