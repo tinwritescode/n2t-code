@@ -2879,7 +2879,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     const sentPrompt = promptRef.current;
     const submission = submitComposerDraft({
       resolve: m,
-      prompt: sentPrompt,
+      prompt: promptRef.current,
       submissionTarget,
       event,
       onSend: (sendEvent) => {

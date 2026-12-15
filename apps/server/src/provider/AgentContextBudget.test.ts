@@ -43,6 +43,7 @@ import * as PendingSettleScripts from "../orchestration-v2/PendingSettleScripts.
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as ProjectionStoreV2 from "../orchestration-v2/ProjectionStore.ts";
 import * as RuntimeLayer from "../orchestration-v2/runtimeLayer.ts";
+import { FORK_ALWAYS_LOAD_TOOLS, withForkContextBudget } from "./forkContextBudget.ts";
 import * as ThreadIssueService from "../orchestration-v2/ThreadIssueService.ts";
 import * as ThreadSearch from "../orchestration-v2/ThreadSearch.ts";
 import * as ThreadViewers from "../orchestration-v2/ThreadViewers.ts";
@@ -335,7 +336,7 @@ const codexAdditionalContext = () =>
 it.layer(layerAdvertisedTools)("AgentContextBudget", (it) => {
   // Claude Code loads these tools up front instead of behind ToolSearch, outside this budget.
   it.effect(
-    "only t3_background_wait, request_secret, send_to_user, and suggest_next_steps ask Claude Code to load them up front",
+    "only t3_background_wait, request_secret, and send_to_user ask Claude Code to load them up front",
     () =>
       Effect.gen(function* () {
         const mcp = yield* McpServer.McpServer;
@@ -346,7 +347,7 @@ it.layer(layerAdvertisedTools)("AgentContextBudget", (it) => {
           ["t3_background_wait", { "anthropic/alwaysLoad": true }],
           ["request_secret", { "anthropic/alwaysLoad": true }],
           ["send_to_user", { "anthropic/alwaysLoad": true }],
-          ["suggest_next_steps", { "anthropic/alwaysLoad": true }],
+          ...FORK_ALWAYS_LOAD_TOOLS,
         ]);
       }),
   );
@@ -383,7 +384,7 @@ it.layer(layerAdvertisedTools)("AgentContextBudget", (it) => {
       expect(
         measured,
         "Set agentContextBudget.json to the measured values. Before you cut text to fit, run the evals that cover it (evals/README.md).",
-      ).toEqual(budget);
+      ).toEqual(withForkContextBudget(budget));
     }),
   );
 });

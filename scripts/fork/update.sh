@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # Rebuilds this fork as "n2t Code.app" and swaps it into /Applications.
 #
-#   scripts/fork/update.sh              build the current checkout, install, relaunch
-#   scripts/fork/update.sh --sync       merge upstream/main first
-#   scripts/fork/update.sh --no-install build only and print the .app path
-#   scripts/fork/update.sh --install-only install the last build without rebuilding
+#   scripts/fork/update.sh                  build the current checkout, install, relaunch
+#   scripts/fork/update.sh --sync           merge origin + upstream/main first (auto-resolves conflicts)
+#   scripts/fork/update.sh --no-auto-resolve abort immediately on merge conflicts instead of invoking an agent
+#   scripts/fork/update.sh --no-install     build only and print the .app path
+#   scripts/fork/update.sh --install-only   install the last build without rebuilding
 #
 # --sync merges origin's copy of this branch, then upstream/main, and pushes the result to origin
-# after a build. It exits 3 when either merge conflicts, after aborting it.
+# after a build. When a merge conflicts, it resolves upstream-identical files deterministically and
+# invokes a headless coding CLI (claude or codex) to resolve any remaining conflicts, then runs
+# `vp run check` before committing. If auto-resolution is disabled or fails verification, it aborts
+# the merge and exits 3 so the app offers its interactive merge fallback.
 # Installing writes ~/.t3/fork.json, which tells the app to update itself from this checkout.
 #
 # Each install keeps the replaced app and a copy of the database in ~/.t3/fork-backup.
@@ -15,14 +19,19 @@ set -euo pipefail
 
 repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 cd "$repo"
-export PATH="$repo/node_modules/.bin:$PATH"
+export PATH="$repo/node_modules/.bin:$HOME/.local/bin:$HOME/.vite-plus/bin:$PATH"
 
 sync=false
 build=true
 install=true
+auto_resolve=true
+if [ "${FORK_AUTO_RESOLVE:-1}" = "0" ]; then
+  auto_resolve=false
+fi
 for arg in "$@"; do
   case $arg in
     --sync) sync=true ;;
+    --no-auto-resolve) auto_resolve=false ;;
     --no-install) install=false ;;
     --install-only) build=false ;;
     *) echo "unknown flag: $arg" >&2; exit 2 ;;
@@ -34,15 +43,173 @@ branch=$(git branch --show-current)
 # The app reads these lines to show update progress.
 progress() { echo "==> [$1%] $2"; }
 
-# Merges a ref, or aborts and exits 3 when it conflicts.
+# Files that the fork intentionally keeps identical to upstream (customizations live in separate
+# Vite/test modules). Always taking upstream avoids pointless merge conflicts.
+UPSTREAM_IDENTICAL_FILES=(
+  "apps/web/index.html"
+  "apps/server/src/provider/agentContextBudget.json"
+)
+
+resolve_deterministic_conflicts() {
+  local file
+  for file in "${UPSTREAM_IDENTICAL_FILES[@]}"; do
+    if git diff --name-only --diff-filter=U -- "$file" | grep -qx "$file"; then
+      echo "Auto-resolving upstream-identical file: $file"
+      git checkout --theirs -- "$file"
+      git add -- "$file"
+    fi
+  done
+}
+
+select_resolve_agent() {
+  local preferred="${FORK_RESOLVE_AGENT:-auto}"
+  case "$preferred" in
+    claude) command -v claude >/dev/null 2>&1 && echo claude || true ;;
+    codex) command -v codex >/dev/null 2>&1 && echo codex || true ;;
+    auto)
+      if command -v claude >/dev/null 2>&1; then
+        echo claude
+      elif command -v codex >/dev/null 2>&1; then
+        echo codex
+      fi
+      ;;
+    *) echo "unknown FORK_RESOLVE_AGENT: $preferred" >&2 ;;
+  esac
+}
+
+has_conflict_markers() {
+  local file
+  for file in "$@"; do
+    [ -f "$file" ] || continue
+    if grep -Eq '^(<<<<<<< |=======$|>>>>>>> )' "$file"; then
+      echo "Conflict markers remain in: $file" >&2
+      return 0
+    fi
+  done
+  return 1
+}
+
+run_headless_resolver() {
+  local ref=$1 agent=$2
+  shift 2
+  local files_list
+  files_list=$(printf '  - %s\n' "$@")
+  local prompt
+  prompt=$(printf 'You are resolving an automated git merge of %s into branch %s in %s.\n\nRead .fork/FEATURES.md first so you preserve BOTH all upstream changes and every fork feature.\n\nConflicted files to resolve:\n%s\nInstructions:\n1. Inspect each conflicted file (and git diff --cc if needed) and resolve every conflict cleanly.\n2. Keep upstream changes AND all fork features described in .fork/FEATURES.md.\n3. Do NOT leave any conflict markers (<<<<<<<, =======, >>>>>>>).\n4. Stage every resolved file with git add.\n5. Do NOT run git commit, git push, or scripts/fork/update.sh — the caller verifies and commits.\n' \
+    "$ref" "$branch" "$repo" "$files_list")
+
+  echo "Running headless conflict resolver ($agent) for $# file(s)..."
+  case "$agent" in
+    claude)
+      env -u CLAUDECODE claude -p \
+        --permission-mode dontAsk \
+        --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git status:*),Bash(git diff:*),Bash(git show:*),Bash(git log:*),Bash(git add:*),Bash(vp:*)" \
+        --no-session-persistence \
+        "$prompt"
+      ;;
+    codex)
+      codex exec \
+        --ephemeral \
+        --sandbox workspace-write \
+        -C "$repo" \
+        "$prompt"
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+verify_and_commit_merge() {
+  local -a touched=("$@")
+
+  if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+    echo "Unmerged files remain after auto-resolve:" >&2
+    git diff --name-only --diff-filter=U >&2
+    return 1
+  fi
+
+  if has_conflict_markers "${touched[@]}"; then
+    return 1
+  fi
+
+  if git diff --name-only HEAD | grep -qx "pnpm-lock.yaml"; then
+    pnpm install --frozen-lockfile --yes
+  fi
+
+  local -a checkable=()
+  local file
+  for file in "${touched[@]}"; do
+    [ -f "$file" ] && checkable+=("$file")
+  done
+
+  if [ "${#checkable[@]}" -gt 0 ]; then
+    if command -v vp >/dev/null 2>&1; then
+      progress 22 "Verifying resolved conflicts"
+      if ! vp run check "${checkable[@]}"; then
+        echo "Formatting check failed or lint/typecheck found issues; trying vp fmt once..."
+        vp fmt "${checkable[@]}" >/dev/null 2>&1 || true
+        git add -- "${checkable[@]}"
+        vp run check "${checkable[@]}"
+      fi
+    fi
+    git add -- "${checkable[@]}"
+  fi
+
+  git commit --no-edit
+}
+
+# Merges a ref; attempts automated conflict resolution when enabled, or aborts and exits 3.
 merge() {
-  if ! git merge --no-edit "$1"; then
-    if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+  local ref=$1
+  if git merge --no-edit "$ref"; then
+    return 0
+  fi
+
+  local -a initial_conflicts=()
+  while IFS= read -r file; do
+    [ -n "$file" ] && initial_conflicts+=("$file")
+  done < <(git diff --name-only --diff-filter=U)
+
+  if [ "${#initial_conflicts[@]}" -eq 0 ]; then
+    exit 1
+  fi
+
+  if ! $auto_resolve; then
+    git merge --abort
+    echo "$ref conflicts with $branch; merge it by hand, then rerun without --sync" >&2
+    exit 3
+  fi
+
+  progress 18 "Resolving merge conflicts automatically"
+  case "$ref" in
+    upstream/*) resolve_deterministic_conflicts ;;
+  esac
+
+  local -a remaining_conflicts=()
+  while IFS= read -r file; do
+    [ -n "$file" ] && remaining_conflicts+=("$file")
+  done < <(git diff --name-only --diff-filter=U)
+
+  if [ "${#remaining_conflicts[@]}" -gt 0 ]; then
+    local agent
+    agent=$(select_resolve_agent)
+    if [ -z "$agent" ]; then
       git merge --abort
-      echo "$1 conflicts with $branch; merge it by hand, then rerun without --sync" >&2
+      echo "$ref conflicts with $branch and no headless CLI (claude/codex) was found" >&2
       exit 3
     fi
-    exit 1
+    if ! run_headless_resolver "$ref" "$agent" "${remaining_conflicts[@]}"; then
+      git merge --abort
+      echo "Headless resolver ($agent) failed on $ref; aborted merge" >&2
+      exit 3
+    fi
+  fi
+
+  if ! verify_and_commit_merge "${initial_conflicts[@]}"; then
+    git merge --abort
+    echo "Auto-resolved merge of $ref failed verification; aborted merge" >&2
+    exit 3
   fi
 }
 

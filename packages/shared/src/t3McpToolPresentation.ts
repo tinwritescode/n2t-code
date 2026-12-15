@@ -1,3 +1,8 @@
+import {
+  FORK_MCP_TOOL_DEFINITIONS,
+  type ForkMcpToolSummaryAction,
+} from "./forkMcpToolPresentation.ts";
+
 export type T3McpToolLogo = "t3-code";
 
 export interface T3McpToolPresentation {
@@ -6,6 +11,7 @@ export interface T3McpToolPresentation {
 }
 
 export type T3McpToolSummaryAction =
+  | ForkMcpToolSummaryAction
   | "capabilities"
   | "delegate"
   | "task-status"
@@ -94,8 +100,7 @@ export type T3McpToolSummaryAction =
   | "html-render"
   | "send-to-user"
   | "feedback"
-  | "tool-search"
-  | "suggest-next-steps";
+  | "tool-search";
 
 export interface T3McpToolDefinition {
   readonly displayName: string;
@@ -135,6 +140,7 @@ const PULL_REQUEST_SEARCH = tool(
 );
 
 const T3_MCP_TOOL_DEFINITIONS = {
+  ...FORK_MCP_TOOL_DEFINITIONS,
   link_pull_request: tool(
     ["Link", "Linking", "Linked", "a pull request"],
     "link-pr",
@@ -480,10 +486,6 @@ const T3_MCP_TOOL_DEFINITIONS = {
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
   t3_feedback: tool(["Write", "Writing", "Wrote", "T3 feedback"], "feedback"),
   tool_search: tool(["Search", "Searching", "Searched", "T3 tools"], "tool-search"),
-  suggest_next_steps: tool(
-    ["Suggest", "Suggesting", "Suggested", "next steps"],
-    "suggest-next-steps",
-  ),
 } satisfies Record<string, T3McpToolDefinition>;
 
 /** Every T3 MCP tool with row and summary copy; the server type-checks its toolkits against it. */

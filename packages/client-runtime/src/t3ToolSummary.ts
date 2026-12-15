@@ -1,6 +1,7 @@
 import { mSource, msg, plural, part } from "gt-i18n";
 import type { M } from "gt-i18n";
 import type { T3McpToolSummaryAction } from "@t3tools/shared/t3McpToolPresentation";
+import { isForkT3ToolSummaryAction, summarizeForkT3ToolCalls } from "./forkT3ToolSummary.ts";
 
 export interface T3ToolSummaryCall {
   readonly input: unknown;
@@ -162,6 +163,9 @@ export function summarizeT3ToolCalls(
       ? undefined
       : `${id(call.input?.environmentId) ?? ""}\n${id(call.input?.projectId) ?? ""}\n${name}`;
   });
+  if (isForkT3ToolSummaryAction(action)) {
+    return { label: summarizeForkT3ToolCalls(action, done, resolve), failedCount };
+  }
   let label: string;
   switch (action) {
     case "delegate": {
@@ -1204,12 +1208,6 @@ export function summarizeT3ToolCalls(
               },
             )}`,
           );
-      break;
-    }
-    case "suggest-next-steps": {
-      label = done
-        ? resolve(msg("Suggested next steps"))
-        : resolve(msg("Tried to suggest next steps"));
       break;
     }
     case "thread-list": {
